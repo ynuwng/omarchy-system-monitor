@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "ynuwng.system-monitor",
+  "name": "System monitor",
+  "version": "1.0.0",
+  "author": "ynuwng",
+  "description": "Live CPU, memory, temperature, fan and network readout, colored by load",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "SystemMonitor.qml"
+  },
+  "barWidget": {
+    "displayName": "System monitor",
+    "description": "Live CPU, memory, temperature, fan and network readout, colored by load",
+    "category": "System",
+    "defaultSection": "right",
+    "allowMultiple": false
+  }
+}
