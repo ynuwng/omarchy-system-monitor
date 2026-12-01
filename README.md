@@ -6,16 +6,12 @@ as it climbs.
 
 ![System monitor in the Omarchy bar](docs/screenshot.png)
 
-```
-󰍛 3%  󰘚 36%  󰔏 69°C  󰈐 5031  󰇚  3K 󰕒  2K
-```
-
 ## Features
 
 - **CPU usage**, from `/proc/stat` deltas (guest time is not double-counted, and iowait jitter is ignored)
 - **Memory usage**, as used / total GiB
 - **Temperature**, the hotter of CPU and GPU. It reads Intel `coretemp`, AMD `k10temp` / `zenpower` (Tdie in preference to Tctl), and `amdgpu` / `nouveau` / `radeon`
-- **Fan speed**, from any hwmon fan, including the `applesmc` fans on Intel and T2 Macs. When the fan reports a max speed, the color is based on percent of max
+- **Fan speed**, from any hwmon fan, including fans that platform drivers expose on the device node. The fastest fan is shown. When a fan reports its max speed, the color is based on percent of max
 - **Network speed**, down / up across all physical interfaces. Loopback, Docker, Tailscale, WireGuard, and similar virtual interfaces are left out so traffic isn't counted twice
 - **Colors follow load**: the bar foreground normally, then the theme's `yellow` and `red` from the current Omarchy theme. Colors update when you switch themes
 - **Battery-friendly**: a suspended discrete GPU is never woken just to read its sensors
@@ -55,7 +51,7 @@ Update with `omarchy plugin update ynuwng.system-monitor`. Remove with
 A left click opens btop under the app id `TUI.btop`. Without a window rule,
 Hyprland tiles that window like a normal terminal. To have it float at a size
 where btop has room to draw (it needs at least 80×22 cells), add this to
-`~/.config/hypr/hyprland.lua`:
+`~/.config/hypr/hyprland.lua`, adjusting the size to your screen and font:
 
 ```lua
 o.window("TUI.btop", { float = true })
@@ -63,9 +59,9 @@ o.window("TUI.btop", { center = true })
 o.window("TUI.btop", { size = { 1100, 700 } })
 ```
 
-Omarchy's own `org.omarchy.btop` window gets the shared 875×600 float. With
-larger terminal fonts that is narrower than 80 columns, which is why btop
-sometimes shows "Terminal size too small". You can point `Super + Shift + T` at
+Omarchy's own `org.omarchy.btop` window gets the shared floating size. Depending
+on your terminal font, that size can be narrower than 80 columns, and btop then
+shows "Terminal size too small". You can point `Super + Shift + T` at
 the same window in `~/.config/hypr/bindings.lua`:
 
 ```lua
@@ -105,18 +101,9 @@ bash ~/.config/omarchy/plugins/ynuwng.system-monitor/stats.sh
 
 ## Troubleshooting
 
-- **No temperature or fan**: run `stats.sh` and check for `cputemp`, `gputemp`, and `fan` lines. The widget hides any figure your hardware doesn't expose through hwmon. On T2 Macs the fans need the `applesmc` module.
+- **No temperature or fan**: run `stats.sh` and check for `cputemp`, `gputemp`, and `fan` lines. The widget hides any figure your hardware doesn't expose through hwmon. Some machines expose fans only after their platform driver is loaded (for example `thinkpad_acpi`, `dell_smm_hwmon`, or `applesmc`).
 - **GPU temperature comes and goes**: this is expected. While the discrete GPU is runtime-suspended, its sensors are skipped instead of waking it.
 - **Edits don't show up**: `omarchy restart shell`.
-
-## 中文说明
-
-这是给 Omarchy 状态栏用的实时系统监控插件，显示 CPU、内存、温度、风扇转速和网速。数值平时用状态栏默认颜色，偏高时变黄，满载时变红；黄色和红色取自当前主题。
-
-- 安装：`omarchy plugin add https://github.com/ynuwng/omarchy-system-monitor.git --enable`
-- 鼠标悬停显示详细信息；左键打开 btop；右键切换精简模式。
-- 变色阈值在 `SystemMonitor.qml` 顶部修改。
-- btop 窗口太小（显示 "Terminal size too small"）的解决方法，见上面的 “Optional: give btop a bigger window”。
 
 ## License
 
